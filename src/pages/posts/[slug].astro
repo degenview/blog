@@ -26,9 +26,9 @@ const { Content } = await render(post);
   <article class:list={['relative pt-10 sm:pt-16', tagHue(tags[0])]}>
     <div class="hero-bg" aria-hidden="true"></div>
     <div class="container-x">
-      <header class="halo mx-auto max-w-3xl">
-        <a class="mono-label inline-block py-2 hover:text-fg" href="/">← All articles</a>
-        <p class="kicker mt-6 flex">
+      <header class="halo">
+        <div><a class="mono-label inline-block py-2 hover:text-fg" href="/">← All articles</a></div>
+        <p class="kicker mt-6">
           <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
           <span>{readingMinutes(post)} min read</span>
           {draft && <span class="text-warn">Draft</span>}
@@ -37,7 +37,7 @@ const { Content } = await render(post);
         <p class="mt-5 text-lg text-fg/85 sm:text-xl">{description}</p>
         <TagList tags={tags} class="mt-6" />
       </header>
-      <div class="glass prose mx-auto mt-8 max-w-3xl p-6 sm:mt-10 sm:p-8 lg:p-10">
+      <div class="glass prose mt-8 p-6 sm:mt-10 sm:p-8 lg:p-10">
         <Content />
       </div>
     </div>
@@ -46,7 +46,7 @@ const { Content } = await render(post);
   {related.length > 0 && (
     <section class="pt-12 sm:pt-16" aria-labelledby="related-h">
       <div class="container-x">
-        <h2 id="related-h" class="kicker kicker-c flex justify-center">Keep reading</h2>
+        <div class="text-center"><h2 id="related-h" class="kicker kicker-c">Keep reading</h2></div>
         <div class="post-grid mt-8">{related.map((p) => <div class="min-w-0"><PostCard post={p} /></div>)}</div>
       </div>
     </section>
