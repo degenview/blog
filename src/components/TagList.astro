@@ -1,0 +1,11 @@
+---
+import { tagHue, tagSlug } from '../lib/posts';
+interface Props { tags: string[]; class?: string }
+const { tags, class: className = '' } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-2', className]} aria-label="Tags">
+  {tags.map((t) => (
+    <li class={tagHue(t)}><a class="tag tag-link" href={`/tags/${tagSlug(t)}/`}>{t}</a></li>
+  ))}
+</ul>

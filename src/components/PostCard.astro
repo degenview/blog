@@ -1,0 +1,22 @@
+---
+import TagList from './TagList.astro';
+import { formatDate, readingMinutes, tagHue, type Post } from '../lib/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const { title, description, date, tags, draft } = post.data;
+---
+
+{/* The title link covers the whole card; the tags sit above it so they stay clickable. */}
+<article class:list={['post-card card card-hover flex h-full flex-col p-5 sm:p-6', tagHue(tags[0])]}>
+  <p class="mono-label flex flex-wrap gap-x-2">
+    <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+    <span aria-hidden="true">·</span>
+    <span>{readingMinutes(post)} min read</span>
+    {draft && <span class="text-warn">· Draft</span>}
+  </p>
+  <h2 class="display mt-3 text-3xl">
+    <a href={`/posts/${post.id}/`} class="after:absolute after:inset-0 after:content-['']">{title}</a>
+  </h2>
+  <p class="mt-3 text-muted">{description}</p>
+  <div class="mt-auto pt-5"><TagList tags={tags} class="relative z-10" /></div>
+</article>

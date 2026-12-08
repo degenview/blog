@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import PostCard from '../../components/PostCard.astro';
+import { collectTags, getPosts } from '../../lib/posts';
+import { SITE_NAME } from '../../data/site';
+
+export async function getStaticPaths() {
+  return collectTags(await getPosts()).map((tag) => ({ params: { tag: tag.slug }, props: { tag } }));
+}
+
+const { tag } = Astro.props;
+const count = `${tag.posts.length} ${tag.posts.length === 1 ? 'article' : 'articles'}`;
+---
+
+<Base title={`${tag.name} – ${SITE_NAME}`} description={`${count} tagged ${tag.name}.`}>
+  <PageHero eyebrow={`Tag · ${count}`} title={`<span class="gradient-text">${tag.slug}</span>`}>
+    <a class="btn btn-ghost mt-8 text-sm" href="/tags/">All tags</a>
+  </PageHero>
+  <section class="pb-16 pt-10 sm:pb-24 sm:pt-12">
+    <div class="container-x post-grid">{tag.posts.map((p) => <div class="min-w-0"><PostCard post={p} /></div>)}</div>
+  </section>
+</Base>

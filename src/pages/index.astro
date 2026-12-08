@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import PostCard from '../components/PostCard.astro';
+import { collectTags, getPosts, tagHue } from '../lib/posts';
+import { REPO_URL, SITE_DESCRIPTION, SITE_NAME } from '../data/site';
+
+const posts = await getPosts();
+const tags = collectTags(posts);
+---
+
+<Base title={`${SITE_NAME} – releases, guides and notes`} description={SITE_DESCRIPTION}>
+  <PageHero eyebrow="The blog" title='Notes from the <span class="gradient-text">trading desk.</span>' lead={SITE_DESCRIPTION} align="left">
+    <form role="search" class="mt-8 max-w-xl" data-search hidden>
+      <label for="q" class="sr-only">Search articles</label>
+      <div class="relative">
+        <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-4 top-1/2 z-10 size-5 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input id="q" type="search" autocomplete="off" placeholder={`Search ${posts.length} articles…  ( / )`} class="w-full rounded-xl border border-[var(--hair)] bg-[var(--panel)] py-3.5 pl-12 pr-5 text-base outline-none transition-colors placeholder:text-muted focus:border-[var(--hair-hi)]" />
+      </div>
+      <p class="mono-label mt-3 min-h-4" aria-live="polite" data-search-count></p>
+    </form>
+    <ul class="mt-2 flex flex-wrap gap-2" aria-label="Browse by tag">
+      {tags.map((t) => (
+        <li class={tagHue(t.name)}><a class="tag tag-link" href={`/tags/${t.slug}/`}>{t.name} <span class="ml-1.5 opacity-60">{t.posts.length}</span></a></li>
+      ))}
+    </ul>
+  </PageHero>
+
+  <section class="pb-16 pt-10 sm:pb-24 sm:pt-12" aria-label="Articles">
+    <div class="container-x">
+      <div class="post-grid" data-post-list>
+        {posts.map((p, i) => (
+          <div data-reveal style={`--i:${i % 3}`} data-post={p.id} class="min-w-0"><PostCard post={p} /></div>
+        ))}
+      </div>
+      <p class="glass hidden p-6 text-center text-muted sm:p-8" data-search-empty>
+        No article matches. <a class="text-accent-text hover:underline" href={`${REPO_URL}/issues`}>Tell us what you were looking for.</a>
+      </p>
+    </div>
+  </section>
+
+  <script>
+    import '../scripts/search';
+  </script>
+</Base>

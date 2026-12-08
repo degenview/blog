@@ -1,0 +1,70 @@
+---
+import { DISCORD_URL, DOCS_URL, DOWNLOAD_URL, HOME_URL, REDDIT_URL, REPO_URL, SUPPORT_URL, X_URL, YOUTUBE_URL } from '../data/site';
+import ThemeToggle from './ThemeToggle.astro';
+import CoffeeButton from './CoffeeButton.astro';
+import Logo from '../assets/brand/logo.svg';
+
+const year = new Date().getFullYear();
+const columns = [
+  [
+    ['All articles', '/'],
+    ['Tags', '/tags/'],
+    ['degenview.app', HOME_URL],
+    ['Download', DOWNLOAD_URL],
+    ['Support DegenView', SUPPORT_URL],
+  ],
+  [
+    ['Docs', DOCS_URL],
+    ['GitHub', REPO_URL],
+    ['Reddit', REDDIT_URL],
+    ['Discord', DISCORD_URL],
+    ['YouTube', YOUTUBE_URL],
+    ['X', X_URL],
+  ],
+];
+---
+
+<footer class="pb-8 pt-4 text-sm text-muted sm:pb-10">
+  <div class="container-x">
+    <div class="glass p-6 sm:p-8 lg:p-10">
+      <div class="grid gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <div class="max-w-md space-y-3">
+          <p class="flex items-center gap-2.5 text-2xl font-bold leading-none tracking-[-0.035em] text-fg"><Logo class="site-logo-mark h-5 w-auto shrink-0" width="40" height="20" aria-hidden="true" />DegenView</p>
+          <p>Free, open-source market dashboard. © {year} Nico Oelgart, GPL-3.0-only.</p>
+          <p class="text-xs leading-relaxed text-muted/80">Pine Script and TradingView are trademarks of TradingView, Inc. DegenView is not affiliated with or endorsed by TradingView or any listed data provider. All other trademarks belong to their owners. Not financial advice.</p>
+        </div>
+        <nav aria-label="Footer" class="grid grid-cols-2 gap-x-6 lg:col-span-2">
+          {columns.map((column) => (
+            <ul class="space-y-0.5">
+              {column.map(([label, href]) => (
+                <li><a class="inline-block py-1.5 transition-colors hover:text-fg" href={href}>{label}</a></li>
+              ))}
+            </ul>
+          ))}
+        </nav>
+      </div>
+      <div class="mt-8 flex flex-col gap-4 border-t border-[var(--hair)] pt-6 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <p class="mono-label">GPL-3.0 · macOS · Windows · Linux</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <ThemeToggle />
+          <CoffeeButton />
+        </div>
+      </div>
+      {/* Oversized wordmark that sinks into the bottom edge of the panel. Decorative. */}
+      <div class="footer-mark -mx-6 -mb-6 mt-8 overflow-hidden rounded-b-[inherit] sm:-mx-8 sm:-mb-8 lg:-mx-10 lg:-mb-10" aria-hidden="true">
+        <p>DegenView</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer-mark { container-type: inline-size; user-select: none; }
+  .footer-mark p {
+    margin-bottom: -.17em; text-align: center; white-space: nowrap;
+    font-family: var(--font-display); font-weight: 800; letter-spacing: -.055em;
+    font-size: 19.5cqw; line-height: .8;
+    background: linear-gradient(180deg, color-mix(in oklab, var(--g2) 34%, transparent), color-mix(in oklab, var(--g1) 6%, transparent) 88%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+</style>

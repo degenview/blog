@@ -1,0 +1,48 @@
+/*
+ * Blog-only styles on top of global.css, which is an unchanged copy of the marketing site's design system
+ * (degenview/web, src/styles/global.css): copy it over again to pick up design changes.
+ */
+
+/* Newest post spans the row; the rest follow in columns. Search results are all the same size. */
+.post-grid { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+.post-grid > [hidden] { display: none; }
+@media (min-width: 40rem) {
+  .post-grid { gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-post-list]:not([data-searching]) > :first-child { grid-column: 1 / -1; }
+}
+@media (min-width: 64rem) { .post-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+.tag-link { position: relative; transition: color .2s, border-color .2s; }
+.tag-link:hover { color: var(--fg); border-color: color-mix(in oklab, var(--f) 60%, transparent); }
+
+/* Article body */
+.prose { font-size: 1.0625rem; line-height: 1.75; color: color-mix(in oklab, var(--fg) 86%, transparent); }
+.prose > * + * { margin-top: 1.25rem; }
+.prose > :first-child { margin-top: 0; }
+.prose :is(h2, h3) { color: var(--fg); font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; line-height: 1.2; text-wrap: balance; }
+.prose h2 { font-size: clamp(1.5rem, 1.3rem + .9vw, 1.9rem); margin-top: 2.5rem; }
+.prose h3 { font-size: 1.3rem; margin-top: 2rem; }
+.prose strong { color: var(--fg); }
+.prose a { color: var(--accent-text); text-decoration: underline; text-underline-offset: .2em; }
+.prose :is(ul, ol) { padding-left: 1.35rem; }
+.prose ul { list-style: disc; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: .4rem; }
+.prose li::marker { color: var(--f-text); }
+.prose blockquote { border-left: 2px solid var(--f); padding-left: 1.1rem; color: var(--muted); }
+.prose :not(pre) > code {
+  font-family: var(--font-mono); font-size: .86em; color: var(--fg); padding: .1em .4em; border-radius: .4rem;
+  background: color-mix(in oklab, var(--f) 16%, transparent);
+}
+.prose pre {
+  overflow-x: auto; padding: 1.1rem 1.25rem; border: 1px solid var(--hair); border-radius: .9rem;
+  font-family: var(--font-mono); font-size: .84rem; line-height: 1.7;
+}
+.prose img { display: block; max-width: 100%; height: auto; border-radius: .75rem; border: 1px solid var(--hair); }
+.prose table { display: block; overflow-x: auto; border-collapse: collapse; font-size: .95rem; }
+.prose :is(th, td) { padding: .6rem .9rem; border-bottom: 1px solid var(--hair); text-align: left; }
+.prose th { color: var(--fg); }
+.prose hr { border: 0; border-top: 1px solid var(--hair); }
+
+/* Code blocks carry both Shiki themes; use the dark one in dark mode. */
+.dark .astro-code, .dark .astro-code span { color: var(--shiki-dark) !important; background-color: var(--shiki-dark-bg) !important; }

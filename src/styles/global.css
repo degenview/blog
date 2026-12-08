@@ -1,0 +1,674 @@
+@import 'tailwindcss';
+/* Inter with its optical-size axis: big text picks the tighter "display" cut on its own (font-optical-sizing: auto). */
+@import '@fontsource-variable/inter/opsz.css';
+@import '@fontsource-variable/inter/wght-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+/* Devanagari for /hi/. @font-face uses unicode-range, so the file only downloads on pages with Devanagari text. */
+@import '@fontsource-variable/noto-sans-devanagari';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * DESIGN SYSTEM  ("aurora": deep blue-black, coloured light behind a neon candle city, glass panels with a lit rim,
+ * tight sentence-case headlines, mono micro-details)
+ * ---------------------------------------------------------------------------------------------------------------
+ * Colour
+ *   The brand gradient runs blue -> violet -> pink (--g1/--g2/--g3; `--grad` for text, `--grad-solid` under white text).
+ *   --c1..--c6 are the six feature hues (blue, violet, pink, teal, amber, cyan). A block picks one with
+ *   `style="--f:var(--c3)"`; inside it `--f` tints glows and bullets and `--f-text` is the readable text version.
+ * Type
+ *   .display         Headline: Inter (display cut) 700, sentence case, tight tracking. Sizes are yours (Tailwind text-*);
+ *                    inside `.display` the text-2xl..7xl steps are remapped to the headline scale (see below), so
+ *                    page h1 text-6xl sm:text-7xl, section h2 text-5xl sm:text-6xl, card h3 text-3xl, small h3 text-2xl.
+ *                    Hindi and Chinese use the same stack with taller leading and no negative tracking.
+ *   .gradient-text   Accent word(s) inside a headline: the brand gradient.
+ *   .kicker          Eyebrow: mono, uppercase, wide tracking, a short gradient dash in front. `.kicker-c` adds one
+ *                    behind too, for centered blocks. Use on every eyebrow/section label.
+ *   .mono-label      Same mono/uppercase/tracking in muted grey, no dash: micro labels, captions, meta.
+ *   .card-index      "01" style index number, mono, accent colour. Top-left of a card/panel.
+ *   .tag             Tiny mono pill with a hairline border. Top-right of a card, or inline status ("Free", "New").
+ *   .big-num         Huge numerals ("01 02 03") with a gradient fade; set the size with text-* if needed.
+ * Surfaces
+ *   .glass           Big panel (use p-6 sm:p-8 lg:p-10). Translucent tint, lit gradient rim, 24px radius. No backdrop-filter.
+ *   .card            Card (use p-5 sm:p-6). Same language, 18px radius, cursor spotlight on hover.
+ *                    `.card-hover` adds a small lift (links/tiles). Inside `.glass` a card becomes a faint inner tile.
+ *   .stage           Lit backdrop (coloured glows + faint grid) for media/CTA areas. Combine with .glass or use inside a panel.
+ *   .glow-line       1px gradient line (hr-like), fades out at both ends. Put it on top of a panel or between blocks.
+ *   .beam            A point of light travelling round the rim of a call-to-action `.glass`.
+ *   .halo            For a block of text that sits directly on the candle canvas (heroes, section headings): a soft
+ *                    halo of the page colour around the letters keeps it readable. No panel, no wash.
+ *   .aurora          Fixed colour fields behind the candle canvas (one per page, in Base.astro).
+ * Lists
+ *   .rows / .row     "Reasons" panel: one bordered panel, each .row = claim left + text right, hairline dividers, stacks on
+ *                    mobile. Children: `.row-claim` (headline claim; may start with a .card-index) and `.row-text`.
+ *   .fact-row        One line of a fact list (hairline-separated, glowing bullet). `.fact-key` = mono chip for numbers/tickers.
+ * Buttons: .btn + .btn-primary | .btn-gradient | .btn-ghost | .btn-support (pills), .dl-os (download buttons).
+ * Reveal on enter (time-based, smooth in every browser; NOT scroll-scrubbed)
+ *   Add `data-reveal="up|fade|left|right|scale"` (bare `data-reveal` = up) to any element. It starts hidden only when
+ *   `html.js-reveal` is set (inline script in Base.astro, never with JS off or reduced motion); src/scripts/reveal.ts adds
+ *   `.is-in` once via one IntersectionObserver. Stagger siblings with style="--i:N" (70ms steps). 700ms, transform + opacity only.
+ *   Do not put data-reveal on an element that has its own hover transition (.card-hover): wrap it, reveal the wrapper.
+ * Layout helpers: .container-x (max 72rem, 1rem gutters). Spacing: sections py-16 sm:py-24, header to content mt-10 sm:mt-12,
+ *   panels p-6 sm:p-8 lg:p-10, cards p-5 sm:p-6, gaps gap-4 sm:gap-6.
+ * Components: SectionHead (kicker + h2 + lead, `align="left|center"`), PageHero (sub page title block), Accordion (rows-style
+ *   FAQ), TopicNav, CheckList, SupportBanner. Mono micro-labels everywhere; sentences stay in Inter.
+ */
+:root {
+  color-scheme: light;
+  --bg: #f4f5fb;
+  --surface: #ffffff;
+  --chrome: #e9ebf4;
+  --border: #d6d9e6;
+  --fg: #0a0c14;
+  --muted: #585e70;
+  --accent: #2962ff;
+  --accent-hover: #1e53e5;
+  --accent-text: #2156e8;
+  --inverse: #0a0c14;
+  --inverse-ink: #ffffff;
+  --inverse-hover: #262a38;
+  --purple: #b600d6;
+  --up: #06997f;
+  --down: #e8323f;
+  --warn: #b86e00; /* caution: pre-release notes, plan limits */
+  --coffee: #a87f00; /* Buy Me a Coffee yellow, darkened to read on white */
+  --heart: #e0245e; /* support / donate accents */
+  /* Brand gradient stops and the six feature hues. */
+  --g1: #2962ff;
+  --g2: #7a3cf0;
+  --g3: #c81fb4;
+  --c1: #2962ff;
+  --c2: #7a3cf0;
+  --c3: #d0239f;
+  --c4: #06997f;
+  --c5: #c47a00;
+  --c6: #0891b2;
+  --glow-a: rgb(41 98 255 / 0.2);
+  --glow-b: rgb(168 60 240 / 0.14);
+  --glow-c: rgb(6 153 127 / 0.1);
+  --grid: rgb(10 12 20 / 0.055);
+  /* Surfaces: panel (big), card, tile (card inside a panel), hairline border and its hover glow, top highlight. */
+  --panel: rgb(255 255 255 / 0.92);
+  --card: rgb(255 255 255 / 0.86);
+  --tile: rgb(10 12 20 / 0.035);
+  --hair: rgb(10 12 20 / 0.11);
+  --hair-hi: rgb(41 98 255 / 0.5);
+  --hl: rgb(255 255 255 / 0.9);
+  --rim-a: rgb(255 255 255 / 0.9); /* panel rim: light on the top and left edge ... */
+  --rim-b: rgb(10 12 20 / 0.09); /* ... a hairline all round ... */
+  --rim-c: rgb(122 60 240 / 0.16); /* ... a tint on the bottom and right edge */
+  --shadow: 0 30px 70px -40px rgb(30 40 90 / 0.35);
+  --city-alpha: 0.4; /* candle-city canvas opacity, applied inside the WebGL blend (src/scripts/candle-city.ts) */
+  /* Aurora fields (see .aurora): core and halo of the blue, violet and teal light. */
+  --aurora-1: rgb(41 98 255 / 0.19);
+  --aurora-1b: rgb(41 98 255 / 0.055);
+  --aurora-2: rgb(168 70 255 / 0.155);
+  --aurora-2b: rgb(200 31 180 / 0.045);
+  --aurora-3: rgb(31 214 168 / 0.09);
+  --aurora-3b: rgb(41 98 255 / 0.033);
+}
+:root.dark {
+  color-scheme: dark;
+  --bg: #04050a;
+  --surface: #0a0c15;
+  --chrome: #161927;
+  --border: #262a3b;
+  --fg: #f5f7fc;
+  --muted: #a3aabb;
+  --accent: #2962ff;
+  --accent-hover: #3d74ff;
+  --accent-text: #7fb0ff;
+  --inverse: #ffffff;
+  --inverse-ink: #05060b;
+  --inverse-hover: #dfe3ee;
+  --purple: #d500f9;
+  --up: #1fd6a8;
+  --down: #ff4651;
+  --warn: #f5a524;
+  --coffee: #ffdd00;
+  --heart: #ff5c8a;
+  --g1: #5c9dff;
+  --g2: #a583ff;
+  --g3: #ff74d9;
+  --c1: #5c9dff;
+  --c2: #a583ff;
+  --c3: #ff74d9;
+  --c4: #2fe6c0;
+  --c5: #ffb84d;
+  --c6: #4dd8ff;
+  --glow-a: rgb(41 98 255 / 0.32);
+  --glow-b: rgb(165 80 255 / 0.22);
+  --glow-c: rgb(47 230 192 / 0.1);
+  --grid: rgb(255 255 255 / 0.045);
+  --panel: rgb(8 10 19 / 0.92);
+  --card: rgb(10 12 23 / 0.88);
+  --tile: rgb(255 255 255 / 0.035);
+  --hair: rgb(255 255 255 / 0.09);
+  --hair-hi: rgb(127 176 255 / 0.55);
+  --hl: rgb(255 255 255 / 0.1);
+  --rim-a: rgb(255 255 255 / 0.1);
+  --rim-b: rgb(255 255 255 / 0.07);
+  --rim-c: rgb(165 131 255 / 0.2);
+  --shadow: 0 40px 90px -50px rgb(0 0 0 / 0.85);
+  --city-alpha: 0.62;
+  --aurora-1: rgb(41 98 255 / 0.34);
+  --aurora-1b: rgb(41 98 255 / 0.1);
+  --aurora-2: rgb(168 70 255 / 0.28);
+  --aurora-2b: rgb(200 31 180 / 0.08);
+  --aurora-3: rgb(31 214 168 / 0.16);
+  --aurora-3b: rgb(41 98 255 / 0.06);
+}
+:root {
+  --grad: linear-gradient(100deg, var(--g1) 5%, var(--g2) 50%, var(--g3) 95%);
+  --grad-solid: linear-gradient(100deg, #2962ff, #7a3cf0 55%, #c81fb4);
+  /* Default feature hue: the accent. */
+  --f: var(--accent-text);
+  --f-text: color-mix(in oklab, var(--f) 68%, var(--fg));
+}
+
+/* Feature hues: `hue-1`..`hue-6` on a block set --f for everything inside it (kickers, indices, bullets, glows). */
+.hue-1 { --f: var(--c1); } .hue-2 { --f: var(--c2); } .hue-3 { --f: var(--c3); }
+.hue-4 { --f: var(--c4); } .hue-5 { --f: var(--c5); } .hue-6 { --f: var(--c6); }
+.hue-heart { --f: var(--heart); }
+[class*='hue-'] { --f-text: color-mix(in oklab, var(--f) 68%, var(--fg)); }
+
+@theme inline {
+  --font-sans: 'Inter Variable', 'Noto Sans Devanagari Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Noto Sans Devanagari Variable', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', ui-monospace, SFMono-Regular, monospace;
+  /* Headlines share the body family (its display cut); kept as its own token so a display face can be swapped in again. */
+  --font-display: 'Inter Variable', 'Noto Sans Devanagari Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-chrome: var(--chrome);
+  --color-line: var(--border);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-text: var(--accent-text);
+  --color-purple: var(--purple);
+  --color-up: var(--up);
+  --color-down: var(--down);
+  --color-warn: var(--warn);
+  --color-coffee: var(--coffee);
+  --color-heart: var(--heart);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 5.5rem; scrollbar-color: color-mix(in oklab, var(--fg) 24%, transparent) transparent; -webkit-tap-highlight-color: transparent; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { animation: none !important; transition: none !important; } }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-feature-settings: 'cv11', 'ss03'; /* single-storey a, round quotes: a little friendlier at text sizes */
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Decorative glows (scrims, halos) may bleed past the gutters; `clip` (unlike `hidden`) keeps position: sticky working. */
+  overflow-x: clip;
+}
+
+/* Glows and stage lights are wider than the gutters. Clipping them here (not only on body, whose overflow is handed to the
+   viewport) keeps them out of the page's scrollable width; `clip` makes no scroll container, so sticky still works. */
+main { overflow-x: clip; }
+
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; border-radius: 6px; }
+::selection { background: color-mix(in oklab, var(--g2) 45%, transparent); }
+
+.container-x { width: min(100% - 2rem, 72rem); margin-inline: auto; }
+
+/* Long translated words (de, fr, es) must wrap, never push the page wider than the viewport. */
+:where(h1, h2, h3, h4, p, li, td, th, summary, a, button) { overflow-wrap: break-word; }
+/* Body copy: no one-word last lines where the browser can avoid them. */
+:where(p, li, figcaption, blockquote) { text-wrap: pretty; }
+html:lang(de) :where(h1, h2, h3, h4, p, li, td, th, summary),
+html:lang(fr) :where(h1, h2, h3, h4, p, li, td, th, summary),
+html:lang(es) :where(h1, h2, h3, h4, p, li, td, th, summary) { hyphens: auto; }
+
+/* ---------- Type ---------- */
+
+/*
+ * Headlines: the display cut of Inter, heavy, sentence case, tight. The Tailwind size steps are remapped inside
+ * `.display` (the utilities read these variables), so every `display text-5xl sm:text-6xl` in the markup lands on the
+ * headline scale below and scales fluidly on small screens, without touching the pages.
+ */
+.display {
+  --text-7xl: clamp(2.5rem, 1.5rem + 4.4vw, 4.25rem);
+  --text-6xl: clamp(2.25rem, 1.5rem + 3.2vw, 3.5rem);
+  --text-5xl: clamp(1.9rem, 1.4rem + 2.1vw, 2.75rem);
+  --text-4xl: clamp(1.6rem, 1.3rem + 1.3vw, 2.125rem);
+  --text-3xl: clamp(1.4rem, 1.25rem + 0.7vw, 1.7rem);
+  --text-2xl: 1.3rem;
+  font-family: var(--font-display); font-weight: 700;
+  letter-spacing: -.035em; line-height: 1.06; text-wrap: balance;
+}
+/* Big headlines: never auto-hyphenate ("funcio-nes"); body copy still does. */
+html .display { hyphens: manual; }
+/* Devanagari and CJK: negative tracking breaks conjuncts and tight leading clips matras above/below the line. */
+html:lang(hi) .display,
+html:lang(zh) .display { letter-spacing: 0; line-height: 1.3; }
+html:lang(hi) .gradient-text,
+html:lang(zh) .gradient-text { padding-block: .08em; }
+html:lang(hi) body,
+html:lang(zh) body { line-height: 1.7; }
+/* Tracked-out mono labels: Devanagari conjuncts must not be spaced apart. */
+html:lang(hi) :is(.kicker, .mono-label, .tag, .card-index),
+html:lang(zh) :is(.kicker, .mono-label, .tag, .card-index) { letter-spacing: .02em; text-transform: none; }
+
+.gradient-text {
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  /* Descenders and the tight tracking would be clipped by the text box otherwise. */
+  padding-block: .1em; padding-inline-end: .06em; margin-inline-end: -.06em;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* Eyebrow: "— for educators". The dash before it is drawn, not a character, so it never wraps away from the text. */
+.kicker {
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: .25rem .7rem;
+  font-family: var(--font-mono); font-size: .72rem; font-weight: 600; line-height: 1.3;
+  letter-spacing: .16em; text-transform: uppercase; color: var(--f-text);
+}
+.kicker::before, .kicker-c::after {
+  content: ''; flex: none; width: 1.5rem; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--g1), var(--g3));
+  box-shadow: 0 0 10px 0 color-mix(in oklab, var(--g2) 70%, transparent);
+}
+.kicker-c::after { background: linear-gradient(90deg, var(--g3), var(--g1)); }
+.mono-label {
+  font-family: var(--font-mono); font-size: .68rem; font-weight: 500; line-height: 1.3;
+  letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.card-index {
+  font-family: var(--font-mono); font-size: .75rem; font-weight: 600; line-height: 1;
+  letter-spacing: .12em; color: var(--f-text); font-variant-numeric: tabular-nums;
+}
+.tag {
+  display: inline-flex; align-items: center; white-space: nowrap;
+  font-family: var(--font-mono); font-size: .64rem; font-weight: 500; line-height: 1;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  padding: .36rem .62rem; border: 1px solid var(--hair); border-radius: 9999px;
+  /* Tile tint over a mostly opaque page colour: legible on the candle canvas without hiding it. */
+  background: linear-gradient(var(--tile), var(--tile)), color-mix(in oklab, var(--bg) 65%, transparent);
+}
+.big-num {
+  font-family: var(--font-display); font-weight: 700; line-height: .8; letter-spacing: -.06em; white-space: nowrap;
+  font-size: clamp(4.5rem, 3rem + 7vw, 8rem); font-variant-numeric: lining-nums tabular-nums;
+  background: linear-gradient(180deg, var(--g1) 10%, color-mix(in oklab, var(--g3) 45%, transparent) 95%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  position: relative; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  font-weight: 600; letter-spacing: -.01em; border-radius: 9999px; padding: .75rem 1.4rem;
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), background-color .2s, background-position .6s cubic-bezier(.2, .8, .2, 1), border-color .2s, box-shadow .25s, filter .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+/* A band of light that crosses the filled buttons on hover. */
+.btn-primary::after, .btn-gradient::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 38%, var(--sheen) 50%, transparent 62%);
+  transform: translateX(-110%); transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+}
+.btn-primary:hover::after, .btn-gradient:hover::after { transform: translateX(110%); }
+/* Inverse: white on black, black on white. Lit from above, soft halo below. */
+.btn-primary {
+  --sheen: color-mix(in oklab, var(--inverse-ink) 16%, transparent);
+  background: linear-gradient(180deg, var(--inverse), color-mix(in oklab, var(--inverse) 86%, var(--bg))); color: var(--inverse-ink);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(0 0 0 / .14), 0 12px 30px -16px color-mix(in oklab, var(--inverse) 65%, transparent);
+}
+.btn-primary:hover { box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(0 0 0 / .14), 0 16px 36px -14px color-mix(in oklab, var(--inverse) 75%, transparent); }
+/* Brand gradient call-to-action. The gradient is twice the button's width and slides across on hover. */
+.btn-gradient {
+  --sheen: rgb(255 255 255 / .32);
+  background: linear-gradient(100deg, #2962ff 4%, #7a3cf0 30%, #c81fb4 50%, #7a3cf0 70%, #2962ff 96%) 0 0 / 200% 100%; color: #fff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 12px 34px -12px rgb(41 98 255 / .8), 0 8px 26px -10px rgb(200 31 180 / .55);
+}
+.btn-gradient:hover { background-position: 100% 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 16px 42px -12px rgb(41 98 255 / .9), 0 10px 32px -10px rgb(200 31 180 / .7); }
+/* Outlined. A mostly opaque page tint (as on .tag) keeps the label legible when the button sits on the candle canvas. */
+.btn-ghost { border: 1px solid var(--hair); box-shadow: inset 0 1px 0 var(--hl); background: linear-gradient(var(--tile), var(--tile)), color-mix(in oklab, var(--bg) 60%, transparent); }
+.btn-ghost:hover { border-color: var(--hair-hi); background: linear-gradient(var(--tile), var(--tile)), color-mix(in oklab, var(--bg) 78%, transparent); }
+/* Support / donate: a warm tinted pill with a beating heart (the <svg> inside gets .heart). */
+.btn-support {
+  color: var(--fg); border: 1px solid color-mix(in oklab, var(--heart) 45%, transparent);
+  background: linear-gradient(color-mix(in oklab, var(--heart) 14%, transparent), color-mix(in oklab, var(--heart) 14%, transparent)), color-mix(in oklab, var(--bg) 70%, transparent);
+  box-shadow: inset 0 1px 0 var(--hl), 0 10px 30px -14px color-mix(in oklab, var(--heart) 70%, transparent);
+}
+.btn-support:hover {
+  border-color: color-mix(in oklab, var(--heart) 80%, transparent);
+  background: linear-gradient(color-mix(in oklab, var(--heart) 22%, transparent), color-mix(in oklab, var(--heart) 22%, transparent)), color-mix(in oklab, var(--bg) 70%, transparent);
+  box-shadow: inset 0 1px 0 var(--hl), 0 14px 36px -12px color-mix(in oklab, var(--heart) 85%, transparent);
+}
+/* The filled version, for the one support call-to-action of a page. */
+.btn-heart {
+  color: #fff; background: linear-gradient(100deg, #f43f72, #d0239f 60%, #7a3cf0) 0 0 / 160% 100%;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 12px 34px -12px rgb(244 63 114 / .8), 0 8px 26px -10px rgb(122 60 240 / .5);
+}
+.btn-heart:hover { background-position: 100% 0; box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 16px 42px -12px rgb(244 63 114 / .9), 0 10px 32px -10px rgb(122 60 240 / .65); }
+.btn-heart .heart { color: #fff; fill: #fff; }
+.heart { color: var(--heart); fill: color-mix(in oklab, var(--heart) 85%, transparent); transform-origin: 50% 60%; animation: heartbeat 2.4s cubic-bezier(.2, .8, .2, 1) infinite; }
+@keyframes heartbeat { 0%, 28%, 100% { transform: scale(1); } 8% { transform: scale(1.22); } 16% { transform: scale(.96); } 22% { transform: scale(1.12); } }
+
+/* Per-OS download buttons: outlined; the detected OS is filled. */
+.dl-os {
+  display: inline-flex; align-items: center; gap: .75rem;
+  width: 100%; min-height: 3.75rem; padding: .5rem 1.2rem .5rem 1.05rem;
+  border: 1px solid var(--hair); border-radius: 1.125rem;
+  background: linear-gradient(var(--tile), var(--tile)), color-mix(in oklab, var(--bg) 72%, transparent);
+  box-shadow: inset 0 1px 0 var(--hl);
+  transition: transform .25s cubic-bezier(.2, .8, .2, 1), background-color .2s, border-color .2s, color .2s, box-shadow .25s;
+}
+.dl-os .dl-os-top { color: var(--muted); font-family: var(--font-mono); font-weight: 500; letter-spacing: .14em; }
+@media (min-width: 40rem) { .dl-os { width: auto; min-width: 10.75rem; } }
+.dl-os:hover { border-color: var(--hair-hi); transform: translateY(-1px); box-shadow: inset 0 1px 0 var(--hl), 0 14px 34px -18px var(--accent); }
+.dl-os:active { transform: translateY(1px); }
+.dl-menu[data-selected] > .dl-os {
+  background: linear-gradient(180deg, var(--inverse), color-mix(in oklab, var(--inverse) 86%, var(--bg))); color: var(--inverse-ink); border-color: transparent;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .4), 0 0 0 1px color-mix(in oklab, var(--g2) 55%, transparent), 0 16px 44px -14px color-mix(in oklab, var(--g2) 80%, transparent), 0 10px 30px -16px color-mix(in oklab, var(--g1) 80%, transparent);
+}
+.dl-menu[data-selected] > .dl-os .dl-os-top { color: inherit; opacity: .6; }
+.dl-menu[open] > .dl-os .dl-chevron { transform: rotate(180deg); }
+.dl-menu[open] > .dl-os { border-color: var(--hair-hi); }
+
+/* Dropdown panel under each OS button. */
+.dl-panel {
+  position: absolute; left: 0; right: 0; top: calc(100% + .5rem); z-index: 30; padding: .375rem;
+  background: var(--surface); border: 1px solid var(--hair); border-radius: 1.125rem;
+  box-shadow: inset 0 1px 0 var(--hl), 0 24px 60px -20px rgb(0 0 0 / .7);
+}
+@media (min-width: 40rem) { .dl-panel { right: auto; min-width: max(100%, 17.5rem); max-width: calc(100vw - 2rem); } }
+/* The last two OS buttons sit near the right edge on tablets: open their panel leftwards so it stays on screen. */
+@media (min-width: 40rem) { .dl-menu:nth-last-of-type(-n+2) .dl-panel { left: auto; right: 0; } }
+.dl-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .75rem; border-radius: .75rem; transition: background-color .12s;
+}
+.dl-item:hover, .dl-item:focus-visible { background: var(--chrome); }
+.dl-item:hover svg { color: var(--fg); }
+
+/* ---------- Surfaces ---------- */
+
+/*
+ * Big panels are `.glass` with `p-6 sm:p-8 lg:p-10`, cards inside or beside them are `.card` with `p-5 sm:p-6`.
+ * They sit over the candle-city canvas, which repaints every frame. A `backdrop-filter` there would make the compositor
+ * re-blur every visible panel every frame (the main scroll cost), so the "glass" is a plain, mostly opaque tint.
+ * The rim is three inset shadows (a hairline all round, light on the top and left edge, a tint on the bottom and
+ * right one): no pseudo-element and no mask, so a panel costs nothing beyond its own fill.
+ */
+@layer components { .glass, .card { position: relative; } }
+.glass {
+  background-color: var(--panel);
+  border: 0;
+  border-radius: 1.5rem;
+  box-shadow: inset 0 0 0 1px var(--rim-b), inset 1px 1px 0 0 var(--rim-a), inset -1px -1px 0 0 var(--rim-c), var(--shadow);
+}
+/* Lit from above: a faint sheen that dies out a little way down (.stage panels have their own light). */
+.glass:not(.stage) { background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 4.5%, transparent), transparent 11rem); }
+:root:not(.dark) .glass:not(.stage) { background-image: none; }
+@media (max-width: 639px) { .glass { border-radius: 1.25rem; } }
+
+/*
+ * A lit backdrop for media and call-to-action areas: coloured glows (tinted by the block's feature hue) over a faint
+ * grid. Combine with `.glass` (it only sets background-image, so the glass tint stays) or use on its own inside a panel.
+ */
+.stage {
+  background-image:
+    radial-gradient(70% 70% at 50% 0%, color-mix(in oklab, var(--f) 26%, transparent), transparent 72%),
+    radial-gradient(55% 60% at 100% 100%, var(--glow-b), transparent 72%),
+    radial-gradient(45% 55% at 0% 100%, var(--glow-c), transparent 72%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: auto, auto, auto, 40px 40px, 40px 40px;
+  background-position: 0 0, 0 0, 0 0, -1px -1px, -1px -1px;
+}
+:root:not(.dark) .stage {
+  background-image:
+    radial-gradient(70% 70% at 50% 0%, color-mix(in oklab, var(--f) 14%, transparent), transparent 72%),
+    radial-gradient(55% 60% at 100% 100%, var(--glow-b), transparent 72%),
+    radial-gradient(45% 55% at 0% 100%, var(--glow-c), transparent 72%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+}
+
+/*
+ * Text that sits directly on the candle canvas (page heroes, section headings, labels): put `.halo` on the block. There
+ * is no panel or wash behind it. Each letter gets a soft halo of the page colour instead (stacked text shadows), so the
+ * darkening follows the shape of the words and stops just beyond them, and the candles run right up to the text.
+ * Headlines get a wider, softer one. Painted once with the text, no filters.
+ */
+.halo {
+  --halo: color-mix(in oklab, var(--bg) 92%, transparent);
+  --halo-far: color-mix(in oklab, var(--bg) 62%, transparent);
+  text-shadow: 0 0 5px var(--bg), 0 0 12px var(--halo), 0 0 26px var(--halo), 0 0 52px var(--halo-far);
+}
+.halo :is(h1, h2) { text-shadow: 0 0 22px var(--halo), 0 0 64px var(--halo-far); }
+/*
+ * Not on gradient text (a text shadow is painted over a clipped background and would dull the gradient), and not
+ * inside anything that brings a surface of its own.
+ */
+.halo :is(.gradient-text, .btn, .tag, .fact-key, .dl-os, .dl-panel, .hero-pill, .card, .glass, aside, input, [data-dl-note], [class*='border-warn']) { text-shadow: none; }
+
+.card {
+  background-color: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 1.125rem;
+  box-shadow: inset 0 1px 0 var(--hl);
+  transition: border-color .25s, transform .25s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, background-color .25s;
+}
+.card:not(.stage):not(.shot-glow) { background-image: linear-gradient(180deg, color-mix(in oklab, var(--fg) 4.5%, transparent), transparent 8rem); }
+:root:not(.dark) .card:not(.stage):not(.shot-glow) { background-image: none; box-shadow: inset 0 1px 0 var(--hl), 0 14px 40px -30px rgb(30 40 90 / .35); }
+/*
+ * Cursor spotlight (src/scripts/spotlight.ts sets --mx/--my on the card under the pointer): a soft pool of the card's
+ * hue and a ring that is brightest next to the cursor. Without the script both sit at the top centre.
+ */
+.card::before, .card::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+}
+.card::after { background: radial-gradient(20rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--f) 14%, transparent), transparent 62%); }
+.card::before {
+  padding: 1px;
+  background: radial-gradient(15rem circle at var(--mx, 50%) var(--my, 0%), color-mix(in oklab, var(--f) 90%, transparent), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+@media (hover: hover) { .card:not(.shot-glow):hover::before, .card:not(.shot-glow):hover::after { opacity: 1; } }
+.card:not(.shot-glow):hover {
+  border-color: color-mix(in oklab, var(--f) 30%, var(--hair));
+  box-shadow: inset 0 1px 0 var(--hl), 0 18px 50px -28px color-mix(in oklab, var(--f) 80%, transparent);
+}
+/* A card inside a glass panel is a faint inner tile; window screenshots (opaque image on top) stay opaque. */
+.glass .card { background-color: var(--tile); }
+.card.shot-glow { background: var(--surface); }
+/* Interactive cards (link tiles) lift slightly. */
+.card-hover:hover { transform: translateY(-3px); }
+
+.glow-line {
+  display: block; height: 1px; border: 0; z-index: 1;
+  background: linear-gradient(90deg, transparent, var(--g1) 22%, var(--g2) 50%, var(--g3) 78%, transparent);
+  box-shadow: 0 0 16px 0 color-mix(in oklab, var(--g2) 65%, transparent);
+}
+
+/*
+ * `.beam`: a point of light that travels round the border of a call-to-action panel. Add it to a `.glass`. The angle
+ * is a registered property so it can be animated; browsers without @property show a still highlight. Animating it
+ * repaints the ring on every frame, so it only runs while the panel is on screen (`.is-live`, src/scripts/live.ts).
+ */
+@property --beam { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.glass.beam::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: conic-gradient(from var(--beam), transparent 0 70%, var(--g1) 82%, var(--g2) 90%, var(--g3) 96%, transparent 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: beam 7s linear infinite paused;
+}
+.glass.beam.is-live::after { animation-play-state: running; }
+@keyframes beam { to { --beam: 360deg; } }
+
+/* ---------- Site header (src/components/Header.astro) and section nav: floating pills ---------- */
+
+/*
+ * No backdrop-filter, not even on these two small bars. The candle canvas under them changes on every frame, and a
+ * backdrop blur makes the browser render everything behind the bar into a buffer and blur it again each time. In
+ * Firefox that alone halved the frame rate of the whole page. A mostly opaque tint reads the same at this size.
+ */
+.site-bar, .section-bar {
+  position: relative;
+  border: 1px solid var(--hair); border-radius: 9999px;
+  background-color: color-mix(in oklab, color-mix(in oklab, var(--bg) 94%, var(--fg)) 90%, transparent);
+  box-shadow: inset 0 1px 0 var(--hl), 0 18px 44px -22px rgb(0 0 0 / .85);
+}
+:root:not(.dark) :is(.site-bar, .section-bar) { box-shadow: inset 0 1px 0 var(--hl), 0 14px 36px -22px rgb(30 40 90 / .4); }
+/* Header links: a pill that fades in under the label. */
+.nav-link {
+  display: inline-flex; align-items: center; gap: .5rem; border-radius: 9999px; padding: .5rem .7rem;
+  color: color-mix(in oklab, var(--fg) 74%, transparent); transition: color .2s, background-color .2s;
+}
+.nav-link:hover { color: var(--fg); background-color: color-mix(in oklab, var(--fg) 7%, transparent); }
+.nav-link[aria-current='page'] { color: var(--fg); background-color: color-mix(in oklab, var(--fg) 9%, transparent); }
+@media (min-width: 80rem) { .nav-link { padding-inline: .8rem; } }
+
+/* ---------- Rows ("reasons" list) ---------- */
+
+.rows {
+  position: relative;
+  border: 1px solid var(--hair); border-radius: 1.5rem; overflow: hidden;
+  background-color: var(--panel); box-shadow: inset 0 1px 0 var(--hl), var(--shadow);
+}
+.row {
+  display: grid; gap: .5rem 2.5rem; align-items: center;
+  padding: 1.25rem 1.25rem; border-top: 1px solid var(--hair);
+  transition: background-color .2s;
+}
+.row:first-child { border-top: 0; }
+.row:hover { background-color: var(--tile); }
+.row-claim {
+  display: flex; align-items: baseline; gap: .9rem;
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -.03em; line-height: 1.1;
+  font-size: clamp(1.3rem, 1.05rem + 1vw, 1.75rem); text-wrap: balance; hyphens: manual;
+}
+html:lang(hi) .row-claim,
+html:lang(zh) .row-claim { letter-spacing: 0; line-height: 1.3; }
+.row-text { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+@media (min-width: 40rem) { .row { padding: 1.5rem 1.75rem; } }
+@media (min-width: 48rem) {
+  .row { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); padding: 1.75rem 2.5rem; }
+  .row-text { font-size: 1.0625rem; }
+}
+
+/* ---------- Page backdrop: aurora, hero grid, candle canvas ---------- */
+
+/*
+ * Aurora: three big colour fields (blue top left, violet top right, teal from below) fixed behind everything, also
+ * behind the candle canvas, which is transparent. One element, painted once, and opaque (the page colour is its last
+ * background layer): the candle canvas above it changes every frame, so every frame this layer is drawn again under
+ * it, and an opaque layer is a plain copy where translucent, moving ones were full-screen blends.
+ */
+.aurora {
+  position: fixed; inset: 0 0 auto; z-index: -20; height: 100vh; height: 100lvh; pointer-events: none;
+  background:
+    radial-gradient(circle 41vmax at 23vmax 9vmax, var(--aurora-1), var(--aurora-1b) 55%, transparent),
+    radial-gradient(circle 35vmax at calc(100% - 17vmax) 20vmax, var(--aurora-2), var(--aurora-2b) 55%, transparent),
+    radial-gradient(circle 45vmax at 55vmax calc(100% - 2vmax), var(--aurora-3), var(--aurora-3b) 55%, transparent),
+    var(--bg);
+}
+
+/* Hero backdrop: a spotlight from above and a 56px grid that fades out down the first screen. */
+.hero-bg {
+  position: absolute; inset: -5rem 0 auto 0; z-index: -10; height: 52rem; pointer-events: none; /* starts behind the floating header */
+  background:
+    radial-gradient(55% 50% at 50% 0%, var(--glow-a), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px) 50% 0 / 56px 56px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 50% 0 / 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 35%, transparent 80%);
+  mask-image: radial-gradient(ellipse 75% 100% at 50% 0%, #000 35%, transparent 80%);
+}
+
+/*
+ * 3D wireframe candlestick city flying past behind the whole page (src/scripts/candle-city.ts). Fixed to the viewport; the camera follows scroll.
+ * No CSS `opacity` on purpose: a full-screen layer with opacity is an extra compositing group every frame. The script
+ * applies --city-alpha (see :root above) inside its blend, so the canvas arrives pre-faded.
+ */
+.candle-city {
+  position: fixed; inset: 0; z-index: -10; width: 100%; height: 100vh; height: 100lvh; pointer-events: none;
+}
+
+/* Fixed scroll-progress meter at the right edge of the home page (src/components/ScrollMeter.astro). */
+.scroll-meter { position: fixed; right: .875rem; top: 50%; z-index: 20; height: min(58vh, 30rem); width: 4.5rem; transform: translateY(-50%); pointer-events: none; }
+.scroll-meter-track {
+  position: absolute; right: 0; top: 0; bottom: 0; width: 1px;
+  background:
+    repeating-linear-gradient(to bottom, color-mix(in oklab, var(--fg) 38%, transparent) 0 1px, transparent 1px 3.2rem) right / 7px 100% no-repeat,
+    linear-gradient(to bottom, var(--g1), var(--g2), var(--g3));
+  opacity: .7;
+}
+.scroll-meter-thumb { position: absolute; right: 0; top: 0; display: flex; align-items: center; justify-content: flex-end; will-change: transform; }
+.scroll-meter-label {
+  position: relative; margin-right: .6rem; padding: .22rem .45rem .22rem .5rem;
+  font-family: var(--font-mono); font-size: .62rem; font-weight: 600; line-height: 1; letter-spacing: .06em; font-variant-numeric: tabular-nums;
+  color: var(--fg); background: color-mix(in oklab, var(--g2) 26%, var(--bg)); border: 1px solid color-mix(in oklab, var(--g2) 60%, transparent);
+  border-radius: .25rem 0 0 .25rem;
+  clip-path: polygon(0 0, calc(100% - .4rem) 0, 100% 50%, calc(100% - .4rem) 100%, 0 100%);
+  min-width: 2.6rem; text-align: left;
+}
+.scroll-meter-dot { width: .5rem; height: .5rem; margin-right: -.25rem; border-radius: 9999px; background: var(--g2); box-shadow: 0 0 10px 2px color-mix(in oklab, var(--g2) 70%, transparent); }
+
+/* ---------- Screenshots ---------- */
+
+.shot-glow { box-shadow: 0 0 0 1px color-mix(in oklab, var(--f) 26%, transparent), 0 30px 90px -34px color-mix(in oklab, var(--f) 60%, transparent), 0 20px 60px -44px rgb(200 31 180 / .4); }
+
+/*
+ * Window shots that carry their own title bar and transparent rounded corners get the same glow as a plain box-shadow:
+ * a hairline plus two soft halos. A box-shadow is a cached blurred rect, whereas `filter: drop-shadow()` makes the browser
+ * re-rasterize from the image alpha. The radius is a percentage so it scales with the image;
+ * it is a hair above the real window corner (about 0.7 to 1.2% of the width), the image covers any excess.
+ * Clips (mp4) are clipped by their own `rounded-[14px]` instead, see Screenshot.astro.
+ */
+.shot-framed { box-shadow: 0 0 1px color-mix(in oklab, var(--f) 40%, transparent), 0 30px 60px color-mix(in oklab, var(--f) 24%, transparent), 0 20px 50px rgb(200 31 180 / .14); }
+.shot-framed-img { border-radius: 1.2% / 1.8%; }
+
+/* Theme-aware screenshot swap */
+.shot-dark { display: none; }
+.dark .shot-dark { display: block; }
+.dark .shot-light { display: none; }
+
+/* ---------- Feature panels (src/components/Feature.astro): fact list in the text cell ---------- */
+
+.fact-row {
+  display: flex; align-items: baseline; gap: .85rem;
+  padding: .7rem .1rem; border-bottom: 1px solid var(--hair);
+}
+.fact-row:first-child { border-top: 1px solid var(--hair); }
+.fact-row::before {
+  content: ''; flex: none; align-self: center; width: .4rem; height: .4rem; border-radius: 9999px;
+  background: var(--f); box-shadow: 0 0 10px 1px color-mix(in oklab, var(--f) 70%, transparent);
+}
+/* Numbers, units and tickers inside a fact: small mono chips. */
+.fact-key {
+  font-family: var(--font-mono); font-size: .86em; font-weight: 600; letter-spacing: -.01em; color: var(--fg);
+  padding: .04em .36em; margin-inline: .04em; border-radius: .4rem;
+  background: color-mix(in oklab, var(--f) 16%, transparent);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
+}
+
+/* ---------- Reveal on enter ---------- */
+
+/*
+ * Hidden only while `html.js-reveal` is set (inline script in Base.astro: JS on, no reduced motion). Without it every
+ * element is simply visible. src/scripts/reveal.ts adds `.is-in` once. Time-based, transform + opacity only.
+ */
+html.js-reveal [data-reveal] {
+  opacity: 0;
+  transition: opacity .7s cubic-bezier(.2, .8, .2, 1), transform .7s cubic-bezier(.2, .8, .2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+html.js-reveal [data-reveal=''], html.js-reveal [data-reveal='up'] { transform: translate3d(0, 28px, 0); }
+html.js-reveal [data-reveal='left'] { transform: translate3d(-36px, 0, 0); }
+html.js-reveal [data-reveal='right'] { transform: translate3d(36px, 0, 0); }
+html.js-reveal [data-reveal='scale'] { transform: scale(.955); }
+html.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
+}

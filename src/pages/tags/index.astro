@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { collectTags, getPosts, tagHue } from '../../lib/posts';
+import { SITE_NAME } from '../../data/site';
+
+const tags = collectTags(await getPosts());
+---
+
+<Base title={`Tags – ${SITE_NAME}`} description="Browse DegenView Blog articles by tag.">
+  <PageHero eyebrow="Tags" title='Pick a <span class="gradient-text">topic.</span>' />
+  <section class="py-10 sm:py-16">
+    <ul class="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {tags.map((t) => (
+        <li class={tagHue(t.name)}>
+          <a class="card card-hover flex items-center justify-between gap-4 p-5 sm:p-6" href={`/tags/${t.slug}/`}>
+            <span class="display text-2xl">{t.name}</span>
+            <span class="card-index">{String(t.posts.length).padStart(2, '0')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</Base>

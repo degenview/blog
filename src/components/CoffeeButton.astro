@@ -1,0 +1,30 @@
+---
+import { COFFEE_URL } from '../data/site';
+interface Props { class?: string }
+const { class: className = '' } = Astro.props;
+---
+
+<a
+  href={COFFEE_URL}
+  target="_blank"
+  rel="noopener noreferrer"
+  class:list={['coffee-btn group inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm font-semibold text-fg transition', className]}
+>
+  <svg viewBox="0 0 24 24" class="size-4 text-coffee transition-transform group-hover:-rotate-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 10h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 11h1.500a2.500 2.500 0 0 1 0 5H17M8 3v3M12 3v3" />
+  </svg>
+  Buy me a coffee<span class="sr-only"> (opens in a new tab)</span>
+</a>
+
+<style is:global>
+  /* Buy Me a Coffee: a warm, yellow-tinted pill. */
+  .coffee-btn {
+    border-color: color-mix(in oklab, var(--coffee) 40%, transparent);
+    background: linear-gradient(color-mix(in oklab, var(--coffee) 10%, transparent), color-mix(in oklab, var(--coffee) 10%, transparent)), color-mix(in oklab, var(--bg) 70%, transparent);
+    box-shadow: inset 0 1px 0 var(--hl);
+  }
+  .coffee-btn:hover {
+    border-color: color-mix(in oklab, var(--coffee) 75%, transparent); transform: translateY(-1px);
+    box-shadow: inset 0 1px 0 var(--hl), 0 12px 30px -14px color-mix(in oklab, var(--coffee) 70%, transparent);
+  }
+</style>
