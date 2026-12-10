@@ -3,13 +3,16 @@ title: "Download gold (XAUUSD) history and chart it in DegenView"
 description: "Get daily gold prices since 1999 from Dukascopy, import them, keep them current and backtest a strategy on them."
 date: 2026-12-10
 tags: ["guides", "data"]
-draft: true
+draft: false
 ---
 
 [Dukascopy](https://www.dukascopy.com), a Swiss bank, publishes its price history, and
 [dukascopy-node](https://www.dukascopy-node.app/instrument/xauusd) downloads it from the command
 line. For spot gold (XAUUSD) that means daily candles since June 1999 and one-minute candles since
 May 2003, with no account and no API key.
+
+> **Not released yet.** Downloading works today. Importing the files needs
+> **Settings ▸ Data Sources**, which is not in a released version of DegenView. It is coming.
 
 This post downloads both, imports them into DegenView as symbols of your own, keeps them up to date
 and backtests a strategy on them. You need [Node.js](https://nodejs.org) for the download.

@@ -3,12 +3,13 @@ title: "Put live Binance trades on a chart with Pine Script"
 description: "Connect Binance's public trade stream as your own symbol, then mark large trades and build a trade tape with a few lines of Pine."
 date: 2026-12-08
 tags: ["pine script", "guides"]
-draft: true
+draft: false
 ---
 
 A Pine script cannot open a WebSocket. DegenView can: add Binance's trade stream as a data source, and the trades become a symbol that any script can read.
 
-> You need a DegenView build that has **Settings ▸ Data Sources**. No Binance account or API key is needed.
+> **Not released yet.** This needs **Settings ▸ Data Sources**, which is not in a released version of
+> DegenView. It is coming. No Binance account or API key is needed.
 
 ![A one second chart of the live trade stream, with labels on the seconds that traded the most](../../assets/blog/binance-trades-live.webp)
 
