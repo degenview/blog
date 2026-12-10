@@ -53,8 +53,14 @@ The home page searches titles, tags, descriptions and full text (`/` focuses the
 npm run build
 ```
 
-The static site lands in `dist/`. Before deploying, check `site` in `astro.config.mjs`
-(currently `https://blog.degenview.app`) and `public/robots.txt`.
+The static site lands in `dist/`.
+
+## Deploy
+
+Every push to `main` builds the site and publishes it to GitHub Pages at
+[blog.degenview.app](https://blog.degenview.app) (`.github/workflows/deploy.yml`). Posts with
+`draft: true` are left out. The address is set in `site` in `astro.config.mjs`, in
+`public/robots.txt` and in the repository's Pages settings.
 
 ## Design
 
