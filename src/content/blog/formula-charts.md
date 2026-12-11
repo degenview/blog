@@ -12,8 +12,10 @@ How many ounces of gold does the S&P 500 cost? Is bitcoin dearer on Coinbase tha
 A formula chart answers these. You type arithmetic over markets, and DegenView draws the result as
 candles, like any other market.
 
-> **Not released yet.** Formula charts are not in a released version of DegenView. They are coming.
-> No account or API key is needed for any example here.
+> **Release candidate.** Formula charts are in DegenView
+> [v0.6.0-rc.50](https://github.com/degenview/degenview/releases/tag/v0.6.0-rc.50), not yet in a
+> stable release. To be offered release candidates, choose **Release Candidate** in
+> **Settings ▸ About**. No account or API key is needed for any example here.
 
 ## Type one
 
